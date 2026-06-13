@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMW Premium Experience</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--red:#D01B1B;--red2:#FF2D2D;--cream:#F5F0E8;--bone:#EAE4D9;--charcoal:#1A1A1A;--smoke:#2E2E2E;--ash:#4A4A4A;--fog:#9A9A9A;--white:#FFFFFF}
+body{background:var(--cream);color:var(--charcoal);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+
+/* ═══ LOADING SCREEN ═══ */
+#loader{position:fixed;inset:0;background:#0a0a0a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease}
+#loader.hide{opacity:0;pointer-events:none}
+.loader-logo{font-family:'Bebas Neue',sans-serif;font-size:80px;letter-spacing:12px;color:#fff;opacity:0;transform:scale(0.8);transition:all .8s ease}
+.loader-logo.show{opacity:1;transform:scale(1)}
+.loader-logo span{color:var(--red2)}
+.loader-tagline{font-size:11px;letter-spacing:6px;text-transform:uppercase;color:#555;margin-top:12px;opacity:0;transition:all .6s ease .4s}
+.loader-tagline.show{opacity:1}
+.loader-bar-wrap{width:200px;height:1px;background:#222;margin-top:40px;overflow:hidden}
+.loader-bar{height:100%;width:0%;background:var(--red2);transition:width 2s ease}
+.loader-bar.go{width:100%}
+.loader-sound{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#333;margin-top:20px;cursor:pointer;transition:color .2s}
+.loader-sound:hover{color:#666}
+
+/* ═══ PAGE TRANSITIONS ═══ */
+.page{display:none;opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s ease}
+.page.active{display:block}
+.page.visible{opacity:1;transform:translateY(0)}
+
+/* ═══ NAV ═══ */
+nav{background:var(--charcoal);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;letter-spacing:4px;cursor:pointer}.logo span{color:var(--red2)}
+.nav-items{display:flex;gap:2px;align-items:center}
+.nav-link{padding:8px 13px;font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:#888;background:none;border:none;cursor:pointer;transition:all .2s;border-bottom:2px solid transparent}
+.nav-link:hover,.nav-link.active{color:#fff;border-bottom-color:var(--red2)}
+.nav-cta{padding:8px 18px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;background:var(--red);color:#fff;border:none;cursor:pointer;transition:all .2s;margin-left:10px}
+.nav-cta:hover{background:var(--red2)}
+
+/* ═══ HAMBURGER MENU ═══ */
+.hamburger{display:none;flex-direction:column;justify-content:center;gap:5px;width:32px;height:32px;background:none;border:none;cursor:pointer;z-index:101}
+.hamburger span{display:block;width:24px;height:2px;background:#fff;transition:all .3s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ═══ BUTTONS ═══ */
+.btn-r{padding:13px 30px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:var(--red);color:#fff;border:none;cursor:pointer;transition:all .2s}
+.btn-r:hover{background:var(--red2);transform:translateY(-2px)}
+.btn-ghost{padding:13px 30px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:transparent;color:#fff;border:1px solid #444;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:#fff}
+
+/* ═══ HOME ═══ */
+.home-hero{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 120px)}
+.hero-left{background:var(--charcoal);padding:60px 48px;display:flex;flex-direction:column;justify-content:center}
+.hero-right{background:var(--red);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-eyebrow{font-size:10px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--red2);margin-bottom:20px}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,7vw,110px);line-height:.95;color:#fff;margin-bottom:28px}
+.hero-h1 .accent{color:var(--red2)}
+.hero-desc{font-size:13px;font-weight:300;color:#AAA;line-height:1.8;max-width:360px;margin-bottom:40px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.big-roundel{
+  width:250px;height:250px;border-radius:50%;
+  border:3px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  background:radial-gradient(circle, rgba(0,0,0,0.15) 0%, transparent 70%);
+  box-shadow:0 0 50px rgba(0,0,0,0.4), inset 0 0 30px rgba(0,0,0,0.2);
+  animation:glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 50px rgba(0,0,0,0.4), inset 0 0 30px rgba(0,0,0,0.2);}
+  50%{box-shadow:0 0 80px rgba(255, 255, 255, 0.81), inset 0 0 50px rgba(255,255,255,0.1);}
+}
+.roundel-text{font-family:'Bebas Neue',sans-serif;font-size:76px;color:rgba(255,255,255,0.2);letter-spacing:4px}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--smoke)}
+.hstat{padding:22px;border-right:1px solid #3A3A3A;text-align:center}.hstat:last-child{border-right:none}
+.hstat-n{font-family:'Bebas Neue',sans-serif;font-size:34px;color:var(--red2);display:block}
+.hstat-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#666}
+
+/* ═══ MODELS ═══ */
+.models-header{background:var(--charcoal);padding:44px 40px 32px}
+.models-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,6vw,76px);color:#fff;line-height:1}
+.filter-bar{background:var(--smoke);display:flex;overflow-x:auto;border-bottom:1px solid #333}
+.fbtn{padding:14px 22px;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:none;color:#666;border:none;cursor:pointer;transition:all .2s;white-space:nowrap;border-bottom:3px solid transparent}
+.fbtn:hover{color:#CCC}.fbtn.on{color:#fff;border-bottom-color:var(--red2);background:rgba(208,27,27,0.08)}
+.models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;background:var(--cream);padding:24px}
+.mcard{background:#fff;cursor:pointer;transition:all .3s;overflow:hidden;position:relative;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.mcard:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.15);z-index:2}
+.mcard-top{height:175px;background:#ffffff;position:relative;overflow:hidden;padding:20px;display:flex;align-items:center;justify-content:center}
+.mcard-top img,.mcard-top svg{width:100%;height:100%;object-fit:cover;display:block}
+.mcard-accent{position:absolute;top:0;left:0;width:4px;height:100%;background:var(--red);z-index:2}
+.mcard-badge{position:absolute;top:10px;right:10px;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 8px;background:var(--red);color:#fff;z-index:2}
+.mcard-compare{position:absolute;bottom:10px;right:10px;z-index:3;background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.3);color:#fff;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:5px 9px;cursor:pointer;transition:all .2s}
+.mcard-compare.selected{background:var(--red);border-color:var(--red)}
+.mcard-body{padding:16px 18px}
+.mcard-cat{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.mcard-name{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--charcoal);line-height:1;margin-bottom:5px}
+.mcard-tag{font-size:11px;color:var(--ash);line-height:1.5;margin-bottom:12px}
+.mcard-row{display:flex;justify-content:space-between;align-items:flex-end;padding-top:10px;border-top:1px solid var(--bone)}
+.mcard-price{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--charcoal)}
+.mcard-hp{font-size:10px;color:var(--fog);text-align:right}
+.mcard-hp strong{display:block;font-size:13px;font-weight:600;color:var(--ash)}
+
+/* ═══ COMPARE TRAY ═══ */
+#compare-tray{position:fixed;bottom:0;left:0;right:0;background:var(--charcoal);border-top:2px solid var(--red);padding:14px 32px;display:flex;align-items:center;gap:20px;z-index:200;transform:translateY(100%);transition:transform .35s ease}
+#compare-tray.open{transform:translateY(0)}
+.tray-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#666;white-space:nowrap}
+.tray-cars{display:flex;gap:12px;flex:1;align-items:center}
+.tray-slot{width:120px;height:44px;border:1px dashed #444;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;flex-shrink:0;position:relative}
+.tray-slot.filled{border-color:var(--red);background:rgba(208,27,27,0.1)}
+.tray-slot-name{font-family:'Bebas Neue',sans-serif;font-size:14px;color:#fff;letter-spacing:1px}
+.tray-slot-remove{position:absolute;top:-6px;right:-6px;width:16px;height:16px;background:var(--red);border-radius:50%;border:none;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.tray-actions{display:flex;gap:10px;margin-left:auto}
+#compare-count{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--red2)}
+
+/* ═══ COMPARE PAGE ═══ */
+.compare-header{background:var(--charcoal);padding:40px;display:flex;align-items:center;gap:20px}
+.compare-back{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--red);background:none;border:none;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}
+.compare-title{font-family:'Bebas Neue',sans-serif;font-size:56px;color:#fff;line-height:1;margin-left:auto}
+
+.compare-cars-row{display:grid;gap:1px;background:#D0C8BC;padding:1px}
+.compare-car-col{background:var(--bone);padding:0}
+.compare-car-img{width:100%;height:220px;object-fit:cover;object-position:center;display:block}
+.compare-car-name{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--charcoal);padding:16px 20px 4px;line-height:1}
+.compare-car-cat{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);padding:0 20px 16px}
+
+.compare-spec-section{background:#fff}
+.compare-spec-row{display:grid;gap:1px;background:#D0C8BC;padding:1px;border-bottom:1px solid var(--bone)}
+.compare-spec-label{background:var(--charcoal);padding:14px 20px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#888;display:flex;align-items:center}
+.compare-spec-val{background:#fff;padding:14px 20px;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--charcoal);display:flex;align-items:center}
+.compare-spec-val.winner{color:var(--red2);background:#fff8f8}
+.compare-spec-val.winner::after{content:'BEST';font-size:8px;letter-spacing:2px;background:var(--red);color:#fff;padding:2px 6px;margin-left:10px;font-family:'Space Grotesk',sans-serif;font-weight:700}
+.compare-feat-row{display:grid;gap:1px;background:#D0C8BC;padding:1px;border-bottom:1px solid var(--bone)}
+.compare-feat-cell{background:#fff;padding:12px 20px;font-size:12px;color:var(--ash);line-height:1.5}
+.compare-feat-cell ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.compare-feat-cell li::before{content:'✓  ';color:var(--red);font-weight:700}
+.compare-section-head{background:var(--smoke);padding:12px 20px}
+.compare-section-head span{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#888}
+
+.compare-cta-row{display:grid;gap:1px;background:#D0C8BC;padding:1px}
+.compare-cta-cell{background:var(--charcoal);padding:20px}
+
+/* ═══ DETAIL ═══ */
+.detail-hero{display:grid;grid-template-columns:1fr 1fr}
+.detail-left{background:var(--charcoal);padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between}
+.detail-right{background:var(--bone);display:flex;align-items:center;justify-content:center;padding:40px;min-height:380px}
+.detail-back{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--red);background:none;border:none;cursor:pointer;margin-bottom:28px;display:flex;align-items:center;gap:8px;font-weight:600}
+.detail-cat{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#666;margin-bottom:8px}
+.detail-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,7vw,90px);color:#fff;line-height:.9;margin-bottom:14px}
+.detail-tagline{font-size:13px;color:#AAA;line-height:1.8;max-width:340px;margin-bottom:28px}
+.detail-specs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#333}
+.dspec{background:var(--smoke);padding:16px;text-align:center}
+.dspec-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--red2);display:block}
+.dspec-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#666}
+.detail-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.detail-info{background:#fff;padding:36px;display:grid;grid-template-columns:2fr 1fr;gap:36px}
+.feat-list{display:flex;flex-direction:column;gap:10px}
+.feat-item{display:flex;align-items:flex-start;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--bone)}
+.feat-dot{width:6px;height:6px;background:var(--red);border-radius:50%;margin-top:6px;flex-shrink:0}
+.feat-text{font-size:12px;color:var(--ash);line-height:1.6}
+.price-box{background:var(--charcoal);padding:24px;align-self:start}
+.dprice-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#666;margin-bottom:8px}
+.dprice{font-family:'Bebas Neue',sans-serif;font-size:38px;color:#fff}
+.dprice-sub{font-size:11px;color:#666;margin-top:4px;margin-bottom:16px}
+
+/* ═══ ABOUT ═══ */
+.about-split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 60px)}
+.about-left{background:var(--red);padding:60px 48px;display:flex;flex-direction:column;justify-content:center}
+.about-right{background:var(--cream);padding:60px 48px;display:flex;flex-direction:column;justify-content:center}
+.about-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,88px);color:#fff;line-height:.95;margin-bottom:24px}
+.about-quote{font-size:17px;font-weight:300;color:rgba(255,255,255,0.85);line-height:1.7;border-left:3px solid rgba(255,255,255,0.4);padding-left:20px}
+.tl-row{display:flex;gap:20px;padding:14px 0;border-bottom:1px solid var(--bone);align-items:flex-start}
+.tl-yr{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--red);min-width:52px}
+.tl-txt{font-size:12px;color:var(--ash);line-height:1.6}
+
+/* ═══ CONTACT ═══ */
+.contact-layout{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 60px)}
+.contact-left{background:var(--charcoal);padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+.contact-right{background:var(--cream);padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+.contact-h{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;line-height:1;margin-bottom:12px}
+.contact-sub{font-size:12px;color:#777;line-height:1.8;margin-bottom:32px}
+.c-row{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.c-icon{width:36px;height:36px;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.c-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666}
+.c-val{font-size:13px;color:#fff;font-weight:500}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ash);margin-bottom:6px;font-weight:600}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:11px 13px;background:#fff;border:1px solid var(--bone);font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--charcoal);outline:none;transition:border .2s;appearance:auto}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--red)}
+.form-group textarea{height:80px;resize:none}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ═══ MODALS ═══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;padding:36px;max-width:460px;width:94%;position:relative;max-height:90vh;overflow-y:auto}
+.modal-box h3{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--charcoal);margin-bottom:6px}
+.modal-box .modal-sub{font-size:12px;color:var(--fog);margin-bottom:20px;line-height:1.6}
+.modal-close-btn{position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1}
+.modal-close-btn:hover{color:var(--charcoal)}
+
+/* ═══ SUCCESS BOX ═══ */
+.success-box{display:none;background:#edfaf3;border-left:4px solid #2a9d5c;padding:14px 18px;margin-top:14px}
+.success-box.show{display:block}
+.success-box .s-title{font-size:13px;color:#1a5e36;font-weight:600;margin-bottom:3px}
+.success-box .s-sub{font-size:11px;color:#3a8a5c}
+
+/* ═══════════════════ MOBILE RESPONSIVE ═══════════════════ */
+@media(max-width:880px){
+  .hamburger{display:flex}
+  .nav-items{
+    display:none;
+    position:fixed;top:60px;left:0;right:0;
+    background:var(--charcoal);
+    flex-direction:column;
+    align-items:stretch;
+    padding:10px 0;
+    border-top:1px solid #333;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    z-index:100;
+  }
+  .nav-items.open{display:flex}
+  .nav-link{
+    width:100%;
+    text-align:left;
+    padding:14px 24px;
+    border-bottom:1px solid #2a2a2a;
+    border-left:3px solid transparent;
+  }
+  .nav-link.active{border-left-color:var(--red2);border-bottom-color:#2a2a2a;background:rgba(208,27,27,0.06)}
+  .nav-cta{margin:10px 24px;text-align:center}
+}
+
+@media(max-width:700px){
+  /* HERO */
+  .home-hero,.about-split,.contact-layout,.detail-hero{grid-template-columns:1fr}
+  .hero-left,.about-left,.about-right,.contact-left,.contact-right,.detail-left{padding:36px 24px}
+  .hero-right{min-height:220px}
+  .hero-h1{font-size:13vw}
+  .hero-desc{max-width:100%}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns button{width:100%}
+
+  /* STATS */
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .hstat{padding:16px 10px}
+  .hstat-n{font-size:26px}
+
+  /* MODELS GRID */
+  .models-grid{grid-template-columns:1fr}
+  .models-header{padding:28px 20px}
+  .models-title{font-size:42px}
+
+  /* DETAIL PAGE */
+  .detail-info{grid-template-columns:1fr;padding:24px}
+  .detail-name{font-size:48px}
+  .detail-specs{grid-template-columns:repeat(3,1fr)}
+  .dspec-val{font-size:20px}
+  .detail-actions{flex-direction:column}
+  .detail-actions button{width:100%}
+
+  /* ABOUT */
+  .about-h{font-size:42px}
+  .about-quote{font-size:14px}
+
+  /* CONTACT */
+  .contact-h{font-size:38px}
+  .form-2col{grid-template-columns:1fr}
+
+  /* COMPARE PAGE */
+  .compare-cars-row,
+  div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important}
+  .compare-title{font-size:32px}
+  .compare-header{padding:24px 20px;flex-wrap:wrap;gap:10px}
+  .compare-spec-row,
+  div[style*="grid-template-columns:200px 1fr 1fr"]{grid-template-columns:1fr !important}
+  .compare-spec-label{padding:10px 16px}
+  .compare-spec-val{padding:10px 16px;font-size:18px}
+
+  /* COMPARE TRAY */
+  #compare-tray{padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .tray-label{font-size:9px;width:100%}
+  .tray-cars{flex-wrap:nowrap;overflow-x:auto}
+  .tray-slot{width:90px;height:38px;font-size:9px}
+  .tray-actions{width:100%;justify-content:space-between}
+  .tray-actions button{flex:1}
+
+  /* MODALS */
+  .modal-box{padding:24px 18px;max-height:85vh}
+  .modal-box h3{font-size:22px}
+
+  /* LOADER */
+  .loader-logo{font-size:48px;letter-spacing:8px}
+  .loader-tagline{font-size:9px;letter-spacing:4px;text-align:center;padding:0 20px}
+}
+
+@media(max-width:420px){
+  .hero-h1{font-size:15vw}
+  .detail-specs{grid-template-columns:1fr}
+  .stat-strip{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOADING SCREEN ═══════════════ -->
+<div id="loader">
+  <div class="loader-logo" id="loader-logo">B<span>M</span>W</div>
+  <div class="loader-tagline" id="loader-tagline">The Ultimate Driving Machine</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+  <audio id="rev-audio" src="bmw_engine_sound.mp3" preload="auto"></audio>
+  <div class="loader-sound" id="loader-sound" onclick="playRevSound()">🔊 TAP TO REV</div>
+</div>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav>
+  <div class="logo" onclick="showPage('home')">B<span>M</span>W</div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-items" id="navItems">
+    <button class="nav-link active" id="nav-home" onclick="showPage('home')">Home</button>
+    <button class="nav-link" id="nav-models" onclick="showPage('models')">Models</button>
+    <button class="nav-link" id="nav-compare-link" onclick="showPage('compare')" style="display:none">Compare <span id="nav-compare-badge" style="background:var(--red);color:#fff;font-size:9px;padding:2px 6px;border-radius:10px;margin-left:4px"></span></button>
+    <button class="nav-link" id="nav-about" onclick="showPage('about')">Heritage</button>
+    <button class="nav-link" id="nav-contact" onclick="showPage('contact')">Contact</button>
+    <button class="nav-cta" onclick="openTestDrive(null)">Book Test Drive</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="page" id="page-home">
+  <div class="home-hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Bayerische Motoren Werke · Since 1916</p>
+      <h1 class="hero-h1">DRIVE<br>THE <span class="accent">FUTURE</span><br>TODAY</h1>
+      <p class="hero-desc">Engineered in Bavaria. Perfected on the Nürburgring. Every BMW is a living promise — that driving can still feel extraordinary.</p>
+      <div class="hero-btns">
+        <button class="btn-r" onclick="showPage('models')">View All Models</button>
+        <button class="btn-ghost" onclick="showPage('about')">Our Story</button>
+      </div>
+    </div>
+    <div class="hero-right">
+    <div class="big-roundel">
+        <img src="steering.jpg" alt="BMW Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;position:relative;z-index:2;">
+    </div>
+</div>
+  </div>
+  <div class="stat-strip">
+    <div class="hstat"><span class="hstat-n">107</span><span class="hstat-l">Years of Innovation</span></div>
+    <div class="hstat"><span class="hstat-n">30+</span><span class="hstat-l">Model Variants</span></div>
+    <div class="hstat"><span class="hstat-n">140+</span><span class="hstat-l">Countries</span></div>
+    <div class="hstat"><span class="hstat-n">627</span><span class="hstat-l">Max BHP (M5)</span></div>
+  </div>
+  <div style="background:var(--cream);padding:56px 40px">
+    <p style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:12px;font-weight:600">Featured Models</p>
+    <p style="font-family:'Bebas Neue',sans-serif;font-size:46px;color:var(--charcoal);margin-bottom:32px">Handpicked for You</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px" id="featured-cars"></div>
+    <div style="text-align:center;margin-top:40px">
+      <button class="btn-r" onclick="showPage('models')">Browse Full Collection →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODELS ═══════════════ -->
+<div class="page" id="page-models">
+  <div class="models-header">
+    <div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:8px;font-weight:600">The Collection</div>
+    <div class="models-title">ALL MODELS</div>
+    <div style="font-size:12px;color:#777;letter-spacing:2px;text-transform:uppercase;margin-top:6px">Click a car to explore · Use <span style="color:var(--red2)">+ Compare</span> to compare two models</div>
+  </div>
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="models-grid" id="modelsGrid"></div>
+</div>
+
+<!-- ═══════════════ COMPARE PAGE ═══════════════ -->
+<div class="page" id="page-compare">
+  <div class="compare-header">
+    <button class="compare-back" onclick="showPage('models')">← Back to Models</button>
+    <div class="compare-title">HEAD TO HEAD</div>
+  </div>
+  <div id="compare-content"></div>
+</div>
+
+<!-- ═══════════════ DETAIL ═══════════════ -->
+<div class="page" id="page-detail">
+  <div class="detail-hero">
+    <div class="detail-left">
+      <div>
+        <button class="detail-back" onclick="showPage('models')">← Back to Models</button>
+        <div class="detail-cat" id="d-cat"></div>
+        <div class="detail-name" id="d-name"></div>
+        <div class="detail-tagline" id="d-tag"></div>
+        <div class="detail-specs">
+          <div class="dspec"><span class="dspec-val" id="d-hp"></span><span class="dspec-lbl">BHP</span></div>
+          <div class="dspec"><span class="dspec-val" id="d-time"></span><span class="dspec-lbl">0–60 mph</span></div>
+          <div class="dspec"><span class="dspec-val" id="d-top"></span><span class="dspec-lbl">Top Speed</span></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-r" onclick="openConfigure()">Configure Now</button>
+          <button class="btn-ghost" onclick="openTestDriveFromDetail()">Book Test Drive</button>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div id="d-visual" style="width:100%;max-width:480px"></div>
+    </div>
+  </div>
+  <div class="detail-info">
+    <div>
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:28px;margin-bottom:18px">Key Features</h3>
+      <div class="feat-list" id="d-features"></div>
+    </div>
+    <div>
+      <div class="price-box">
+        <div class="dprice-lbl">Starting Price</div>
+        <div class="dprice" id="d-price"></div>
+        <div class="dprice-sub">OTR including GST</div>
+        <button class="btn-r" style="width:100%;margin-bottom:10px" onclick="openEnquiry()">Get a Quote</button>
+        <button onclick="openTestDriveFromDetail()" style="width:100%;padding:11px;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:transparent;color:#aaa;border:1px solid #444;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='#888'" onmouseout="this.style.borderColor='#444'">Book Test Drive</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<div class="page" id="page-about">
+  <div class="about-split">
+    <div class="about-left">
+      <h2 class="about-h">A CENTURY OF<br>BAVARIAN<br>SOUL</h2>
+      <p class="about-quote">"We don't just build cars. We build the feeling you get when you press the accelerator and the world blurs beautifully around you."</p>
+    </div>
+    <div class="about-right">
+      <p style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:18px;font-weight:600">Timeline</p>
+      <div id="tl-container"></div>
+    </div>
+  </div>
+  <div style="background:var(--smoke);padding:56px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px">
+    <div style="background:var(--charcoal);padding:32px 24px"><div style="font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--red2)">150K+</div><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666;margin-top:4px">Global Employees</div></div>
+    <div style="background:var(--charcoal);padding:32px 24px"><div style="font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--red2)">31</div><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666;margin-top:4px">Manufacturing Plants</div></div>
+    <div style="background:var(--charcoal);padding:32px 24px"><div style="font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--red2)">€142B</div><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666;margin-top:4px">Annual Revenue</div></div>
+    <div style="background:var(--charcoal);padding:32px 24px"><div style="font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--red2)">#1</div><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#666;margin-top:4px">Premium Brand Globally</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONTACT ═══════════════ -->
+<div class="page" id="page-contact">
+  <div class="contact-layout">
+    <div class="contact-left">
+      <h2 class="contact-h">GET IN<br>TOUCH</h2>
+      <p class="contact-sub">Our specialists are ready to help you find your perfect BMW, configure your dream spec, or book a private test drive experience.</p>
+      <div>
+        <div class="c-row"><div class="c-icon"><i class="ti ti-phone"></i></div><div><div class="c-label">Phone</div><div class="c-val">0800 325 600</div></div></div>
+        <div class="c-row"><div class="c-icon"><i class="ti ti-mail"></i></div><div><div class="c-label">Email</div><div class="c-val">enquiries@bmw.co.uk</div></div></div>
+        <div class="c-row"><div class="c-icon"><i class="ti ti-map-pin"></i></div><div><div class="c-label">HQ</div><div class="c-val">BMW Welt, Munich, Bavaria</div></div></div>
+        <div class="c-row"><div class="c-icon"><i class="ti ti-clock"></i></div><div><div class="c-label">Hours</div><div class="c-val">Mon–Sat, 9am–6pm</div></div></div>
+      </div>
+    </div>
+    <div class="contact-right">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--charcoal);margin-bottom:22px">Send a Message</h3>
+      <div class="form-2col">
+        <div class="form-group"><label>First Name</label><input type="text" id="c-fname" placeholder="Arjun"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="c-lname" placeholder="Kumar"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="c-email" placeholder="arjun@email.com"></div>
+      <div class="form-group"><label>Model of Interest</label>
+        <select id="c-model">
+          <option value="">Select a model...</option>
+          <option>3 Series</option><option>5 Series</option><option>7 Series</option>
+          <option>M3</option><option>M5</option><option>X5</option><option>i4</option><option>iX</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea id="c-msg" placeholder="Tell us how we can help..."></textarea></div>
+      <button class="btn-r" style="width:100%" onclick="submitContact()">Send Enquiry →</button>
+      <div class="success-box" id="contact-success">
+        <div class="s-title">✓ Enquiry sent successfully!</div>
+        <div class="s-sub">A BMW specialist will contact you within 24 hours.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ COMPARE TRAY ═══════════════ -->
+<div id="compare-tray">
+  <div class="tray-label">COMPARE <span id="compare-count">0</span>/2</div>
+  <div class="tray-cars" id="tray-cars">
+    <div class="tray-slot" id="tray-slot-0"><span style="font-size:10px;color:#555">Add a car</span></div>
+    <div style="font-size:11px;color:#555;letter-spacing:2px">VS</div>
+    <div class="tray-slot" id="tray-slot-1"><span style="font-size:10px;color:#555">Add a car</span></div>
+  </div>
+  <div class="tray-actions">
+    <button class="btn-ghost" style="padding:10px 20px;font-size:10px" onclick="clearCompare()">Clear</button>
+    <button class="btn-r" id="btn-compare-now" style="padding:10px 20px;font-size:10px" onclick="runCompare()" disabled>Compare Now →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL: GET A QUOTE ═══════════════ -->
+<div class="modal-overlay" id="modal-enquiry" onclick="overlayClose(event,'modal-enquiry')">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal('modal-enquiry')">✕</button>
+    <h3>Get a Quote</h3>
+    <p class="modal-sub">Fill in your details — a BMW specialist will contact you with a personalised quote for <strong id="eq-model-name" style="color:var(--red)"></strong>.</p>
+    <div class="form-2col">
+      <div class="form-group"><label>First Name</label><input type="text" id="eq-fname" placeholder="Arjun"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="eq-lname" placeholder="Kumar"></div>
+    </div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="eq-phone" placeholder="+91 98765 43210"></div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="eq-email" placeholder="arjun@email.com"></div>
+    <div class="form-group"><label>City</label><input type="text" id="eq-city" placeholder="Chennai"></div>
+    <div class="form-group"><label>Message (optional)</label><textarea id="eq-msg" placeholder="Any specific requirements..."></textarea></div>
+    <button class="btn-r" style="width:100%" onclick="submitEnquiry()">Submit Quote Request →</button>
+    <div class="success-box" id="eq-success">
+      <div class="s-title">✓ Quote request submitted!</div>
+      <div class="s-sub">Our team will call you within 2 business hours.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL: TEST DRIVE ═══════════════ -->
+<div class="modal-overlay" id="modal-testdrive" onclick="overlayClose(event,'modal-testdrive')">
+  <div class="modal-box" style="max-width:500px">
+    <button class="modal-close-btn" onclick="closeModal('modal-testdrive')">✕</button>
+    <h3>Book a Test Drive</h3>
+    <p class="modal-sub">Experience BMW firsthand. Choose your model, preferred date, and nearest showroom.</p>
+    <div class="form-group"><label>Model</label>
+      <select id="td-model">
+        <option value="">Select a model...</option>
+        <option>1 Series</option><option>2 Series</option><option>3 Series</option><option>4 Series</option>
+        <option>5 Series</option><option>7 Series</option><option>8 Series</option>
+        <option>X1</option><option>X3</option><option>X5</option><option>X7</option>
+        <option>M2</option><option>M3</option><option>M4</option><option>M5</option>
+        <option>i4</option><option>i5</option><option>i7</option><option>iX</option>
+      </select>
+    </div>
+    <div class="form-2col">
+      <div class="form-group"><label>First Name</label><input type="text" id="td-fname" placeholder="Arjun"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="td-lname" placeholder="Kumar"></div>
+    </div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="td-phone" placeholder="+91 98765 43210"></div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="td-email" placeholder="arjun@email.com"></div>
+    <div class="form-2col">
+      <div class="form-group"><label>Preferred Date</label><input type="date" id="td-date"></div>
+      <div class="form-group"><label>Preferred Time</label>
+        <select id="td-time">
+          <option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+          <option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Nearest Showroom</label>
+      <select id="td-location">
+        <option>BMW Coimbatore</option><option>BMW Chennai</option><option>BMW Bangalore</option>
+        <option>BMW Mumbai</option><option>BMW Delhi</option><option>BMW Hyderabad</option><option>BMW Pune</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Driving Licence Number</label><input type="text" id="td-licence" placeholder="TN XX XXXX XXXXXXXX"></div>
+    <button class="btn-r" style="width:100%;margin-top:4px" onclick="submitTestDrive()">Confirm Booking →</button>
+    <div class="success-box" id="td-success">
+      <div class="s-title" id="td-s-title">✓ Test drive booked!</div>
+      <div class="s-sub" id="td-s-sub">We will confirm your slot via SMS and email.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL: CONFIGURE ═══════════════ -->
+<div class="modal-overlay" id="modal-configure" onclick="overlayClose(event,'modal-configure')">
+  <div class="modal-box" style="max-width:480px">
+    <button class="modal-close-btn" onclick="closeModal('modal-configure')">✕</button>
+    <h3>Configure Your <span id="cfg-car-name" style="color:var(--red)"></span></h3>
+    <p class="modal-sub">Choose your options. We'll email your full spec sheet and final pricing within 1 hour.</p>
+    <div class="form-group"><label>Exterior Colour</label>
+      <select id="cfg-color">
+        <option>Alpine White</option><option>Black Sapphire Metallic</option><option>Portimao Blue Metallic</option>
+        <option>San Remo Green Metallic</option><option>Skyscraper Grey Metallic</option><option>Tanzanite Blue Metallic</option><option>Individual — Custom</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Interior</label>
+      <select id="cfg-interior">
+        <option>Black Vernasca Leather</option><option>Cognac Vernasca Leather</option>
+        <option>Ivory White Merino Leather</option><option>Tartufo Merino Leather</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Wheels</label>
+      <select id="cfg-wheel">
+        <option>18" M Star-Spoke (Standard)</option><option>19" M Double-Spoke</option><option>20" M Y-Spoke Bicolour</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Package</label>
+      <select id="cfg-pkg">
+        <option>Sport Line</option><option>M Sport Package</option><option>M Sport Pro Package</option><option>BMW Individual</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Your Name</label><input type="text" id="cfg-name" placeholder="Arjun Kumar"></div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="cfg-email" placeholder="arjun@email.com"></div>
+    <button class="btn-r" style="width:100%" onclick="submitConfigure()">Save Configuration →</button>
+    <div class="success-box" id="cfg-success">
+      <div class="s-title">✓ Configuration saved!</div>
+      <div class="s-sub" id="cfg-s-sub">Spec sheet on its way to your inbox.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+const cars=[
+  {id:0,cat:'Sedan',badge:'',name:'1 Series',tag:'Compact. Confident. Pure.',hp:134,time:'8.5s',top:'130mph',price:'₹35 Lakh',features:['1.5L TwinPower Turbo engine','Live Cockpit 3.0 display','Parking Assistant Plus','Adaptive LED headlights'],featured:false},
+  {id:1,cat:'Sedan',badge:'Popular',name:'3 Series',tag:'The sports sedan that defined a generation.',hp:258,time:'5.5s',top:'155mph',price:'₹65 Lakh',features:['2.0L TwinPower Turbo','iDrive 8 curved display','Adaptive M suspension','Harman Kardon surround sound'],featured:true},
+  {id:2,cat:'Sedan',badge:'',name:'5 Series',tag:'Executive perfection, redefined.',hp:286,time:'5.1s',top:'155mph',price:'₹73 Lakh',features:['Mild-hybrid technology','Executive Lounge seating','Bowers & Wilkins Diamond audio','Driving Assistant Pro'],featured:false},
+  {id:3,cat:'Sedan',badge:'Flagship',name:'7 Series',tag:'The pinnacle of luxury and technology.',hp:544,time:'4.3s',top:'155mph',price:'₹1.85 Crore',features:['Theatre rear screen','Swarovski crystal controls','BMW Personal CoPilot AI','22-speaker B&W sound'],featured:true},
+  {id:4,cat:'Coupé',badge:'',name:'2 Series',tag:'Pure coupé character.',hp:302,time:'5.3s',top:'155mph',price:'₹44 Lakh',features:['M Sport suspension standard','18" alloy wheels','Head-Up display','LED fog lamps'],featured:false},
+  {id:5,cat:'Coupé',badge:'Icon',name:'4 Series',tag:'Wide kidney grille. Iconic stance.',hp:374,time:'4.9s',top:'155mph',price:'₹55 Lakh',features:['Vertical twin kidney grille','Active Cruise Control','Reversing camera','M Sport differential'],featured:false},
+  {id:6,cat:'Coupé',badge:'',name:'8 Series',tag:'Gran Tourisme at its most exquisite.',hp:523,time:'3.9s',top:'155mph',price:'₹1.35 Crore',features:['M xDrive AWD standard','Ceramic controls','Individual Merino leather','Laserlight headlights'],featured:true},
+  {id:7,cat:'SUV',badge:'',name:'X1',tag:'Compact SUV with a big heart.',hp:215,time:'7.1s',top:'130mph',price:'₹50 Lakh',features:['Panoramic sunroof','iDrive 8 infotainment','Intelligent xDrive AWD','Electrified powertrain'],featured:false},
+  {id:8,cat:'SUV',badge:'Best Seller',name:'X3',tag:'The benchmark Sports Activity Vehicle.',hp:258,time:'6.0s',top:'155mph',price:'₹76 Lakh',features:['Adaptive suspension','Panoramic glass roof','360° camera system','Trailer hitch stabiliser'],featured:true},
+  {id:9,cat:'SUV',badge:'',name:'X5',tag:'The original Sports Activity Vehicle.',hp:523,time:'4.7s',top:'155mph',price:'₹98 Lakh',features:['Off-road package available','Active Anti-Roll','Air suspension standard','6-zone climate control'],featured:false},
+  {id:10,cat:'SUV',badge:'',name:'X7',tag:'Opulence across seven magnificent seats.',hp:523,time:'4.7s',top:'155mph',price:'₹1.30 Crore',features:['21" wheels standard','Sky Lounge LED roof','Third-row luxury seating','B&W Diamond sound'],featured:false},
+  {id:11,cat:'M Series',badge:'Track',name:'M2',tag:'Raw. Uncompromising. Magnificent.',hp:460,time:'4.1s',top:'177mph',price:'₹1.03 Crore',features:['S58 inline-6 M engine','M Carbon bucket seats','M Track Package available','Launch Control'],featured:false},
+  {id:12,cat:'M Series',badge:'Legend',name:'M3',tag:'The definitive sports sedan returns.',hp:503,time:'3.5s',top:'180mph',price:'₹1.47 Crore',features:['Competition package','M xDrive AWD','Carbon ceramic brake option','M Drive Professional'],featured:true},
+  {id:13,cat:'M Series',badge:'Icon',name:'M4',tag:'Competition coupé at its most extreme.',hp:503,time:'3.5s',top:'180mph',price:'₹1.79 Crore',features:['Active M Differential','M Carbon Exterior Package','Merino leather interior','Adaptive M Chassis'],featured:false},
+  {id:14,cat:'M Series',badge:'Beast',name:'M5',tag:'627 bhp of Bavarian fury unleashed.',hp:627,time:'3.3s',top:'190mph',price:'₹2 Crore+',features:['M Hybrid V8 powertrain','M xDrive configurable','M Carbon wheels','Night Vision with pedestrian recognition'],featured:true},
+  {id:15,cat:'Electric',badge:'Electric',name:'i4',tag:'Electric soul. BMW driving pleasure.',hp:340,time:'5.7s',top:'125mph',price:'₹73 Lakh',features:['80 kWh battery pack','590 km WLTP range','150kW DC rapid charging','One-pedal driving mode'],featured:false},
+  {id:16,cat:'Electric',badge:'Electric',name:'i5',tag:'The electric executive, perfected.',hp:600,time:'3.8s',top:'143mph',price:'₹1.2 Crore',features:['Dual motor M60 available','600 km real-world range','BMW Charging network access','Automated parking function'],featured:true},
+  {id:17,cat:'Electric',badge:'Flagship EV',name:'i7',tag:'Ultimate electric luxury, redefined.',hp:536,time:'4.7s',top:'149mph',price:'₹2.0 Crore+',features:['Theatre Screen rear entertainment','31.3" 8K rear display','B&W Diamond Surround audio','Level 3 autonomous driving'],featured:false},
+  {id:18,cat:'Electric',badge:'Electric',name:'iX',tag:'The electric flagship. Iconic presence.',hp:532,time:'4.6s',top:'124mph',price:'₹1.4 Crore',features:['111 kWh gross battery','630 km WLTP range','Sustainable interior materials','Air suspension standard'],featured:false},
+];
+
+const tlData=[
+  {yr:'1916',txt:'BMW founded in Munich as an aircraft engine manufacturer'},
+  {yr:'1929',txt:'First automobile — the Dixi 3/15, produced under licence'},
+  {yr:'1962',txt:'New Class sedan revitalises the brand and defines modern BMW'},
+  {yr:'1972',txt:'BMW Motorsport GmbH established — birth of the legendary M badge'},
+  {yr:'1994',txt:'BMW X5 debuts, creating the Sports Activity Vehicle category'},
+  {yr:'2013',txt:'BMW i3 launches, signalling the full electric revolution'},
+  {yr:'2024',txt:'Neue Klasse platform unveiled — the next century begins'},
+];
+
+// ══════════════════════════════════════════════════════
+// IMAGE MAP — put your image filenames here
+// ══════════════════════════════════════════════════════
+const imgMap={
+  '1 Series':'series 1.avif',
+    '3 Series':'series 3.avif',
+    '5 Series':'series 5.avif',
+    '7 Series':'series 7.avif',
+    '2 Series':'series 2.avif',
+    '4 Series':'series 4.jpg',
+    '8 Series':'series 8.avif',
+    'X1':'x1.jpg',
+    'X3':'x3.avif',
+    'X5':'x5.png',
+    'X7':'x7.avif',
+    'M2':'m2.avif',
+    'M3':'m3.avif',
+    'M4':'m4.png',
+    'M5':'m5.avif',
+    'i4':'i4.avif',
+    'i5':'i5.avif',
+    'i7':'i7.avif',
+    'iX':'ix.jpg'
+  };
+
+// Fine-tune position per image: 'center center' | 'center top' | '40% center' etc.
+const posMap={
+  '1 Series':'center center',
+    '2 Series':'center center',
+    '3 Series':'70% center',
+    '4 Series':'center center',
+    '5 Series':'center center',
+    '7 Series':'center center',
+    '8 Series':'center center',
+    'X1':'center center',
+    'X3':'center top',
+    'X5':'center 60%',
+    'X7':'center center',
+    'M2':'center center',
+    'M3':'center center',
+    'M4':'center center',
+    'M5':'center center',
+    'i4':'center center',
+    'i5':'center center',
+    'i7':'center center',
+    'iX':'center center'
+};
+
+function carImg(name,h,extraStyle){
+  const src=imgMap[name]||'';
+  const pos=posMap[name]||'center center';
+  return `<img src="${src}" alt="BMW ${name}" style="width:100%;height:${h}px;object-fit:contain;object-position:${pos};display:block;background:#fff;${extraStyle||''}">`;
+}
+
+// ══════════════════════════════════════════════════════
+// LOADING SCREEN
+// ══════════════════════════════════════════════════════
+function playRevSound(){
+  const audio=document.getElementById('rev-audio');
+  audio.currentTime=0;
+  audio.volume=0.6;
+  audio.play().catch(err=>console.log('Play error:',err));
+  document.getElementById('loader-sound').textContent='🔊 VRROOOOM!';
+}
+
+function startLoader(){
+  const logo=document.getElementById('loader-logo');
+  const tag=document.getElementById('loader-tagline');
+  const bar=document.getElementById('loader-bar');
+  const audio=document.getElementById('rev-audio');
+  setTimeout(()=>{logo.classList.add('show');tag.classList.add('show');},100);
+  setTimeout(()=>{bar.classList.add('go');},200);
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hide');
+    setTimeout(()=>{document.getElementById('loader').style.display='none';},600);
+    if(!audio.paused){
+      fadeOutAudio(audio,800);
+    }
+    showPage('home');
+  },2400);
+}
+
+function fadeOutAudio(audio,duration){
+  const steps=20;
+  const stepTime=duration/steps;
+  const volStep=audio.volume/steps;
+  let count=0;
+  const fade=setInterval(()=>{
+    count++;
+    audio.volume=Math.max(0,audio.volume-volStep);
+    if(count>=steps){
+      clearInterval(fade);
+      audio.pause();
+      audio.currentTime=0;
+      audio.volume=0.6;
+    }
+  },stepTime);
+}
+
+if(document.readyState==='complete'){startLoader();}else{window.addEventListener('load',startLoader);}
+
+// ══════════════════════════════════════════════════════
+// MOBILE MENU
+// ══════════════════════════════════════════════════════
+function toggleMenu(){
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('navItems').classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════════════
+// PAGE TRANSITIONS
+// ══════════════════════════════════════════════════════
+let currentFilter='All';
+let currentCar=null;
+const filters=['All','Sedan','Coupé','SUV','M Series','Electric'];
+
+function showPage(id,updateNav=true){
+  // Close mobile menu if open
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('navItems').classList.remove('open');
+
+  // Hide all
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.remove('active','visible');
+  });
+  // Show new
+  const page=document.getElementById('page-'+id);
+  if(!page)return;
+  page.classList.add('active');
+  // Trigger transition on next frame
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{page.classList.add('visible');});
+  });
+  if(updateNav){
+    document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+    const nl=document.getElementById('nav-'+id);
+    if(nl)nl.classList.add('active');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════════
+// COMPARE SYSTEM
+// ══════════════════════════════════════════════════════
+let compareList=[];
+
+function toggleCompare(e,id){
+  e.stopPropagation();
+  const car=cars.find(c=>c.id===id);
+  if(!car)return;
+  const idx=compareList.findIndex(c=>c.id===id);
+  if(idx>-1){
+    compareList.splice(idx,1);
+  } else {
+    if(compareList.length>=2){alert('You can compare up to 2 cars. Remove one first.');return;}
+    compareList.push(car);
+  }
+  updateTray();
+  renderModels();
+}
+
+function updateTray(){
+  const count=compareList.length;
+  document.getElementById('compare-count').textContent=count;
+  document.getElementById('nav-compare-badge').textContent=count||'';
+  document.getElementById('nav-compare-link').style.display=count>0?'block':'none';
+
+  // Update slots
+  for(let i=0;i<2;i++){
+    const slot=document.getElementById('tray-slot-'+i);
+    if(compareList[i]){
+      slot.classList.add('filled');
+      slot.innerHTML=`<span class="tray-slot-name">${compareList[i].name}</span><button class="tray-slot-remove" onclick="toggleCompare(event,${compareList[i].id})">✕</button>`;
+    } else {
+      slot.classList.remove('filled');
+      slot.innerHTML='<span style="font-size:10px;color:#555">Add a car</span>';
+    }
+  }
+  // Tray visibility
+  const tray=document.getElementById('compare-tray');
+  tray.classList.toggle('open',count>0);
+  // Compare button
+  document.getElementById('btn-compare-now').disabled=count<2;
+}
+
+function clearCompare(){
+  compareList=[];
+  updateTray();
+  renderModels();
+}
+
+function runCompare(){
+  if(compareList.length<2)return;
+  buildCompareView(compareList[0],compareList[1]);
+  showPage('compare');
+}
+
+function buildCompareView(a,b){
+  // Determine winners
+  const hpWin=a.hp>b.hp?'a':b.hp>a.hp?'b':'tie';
+  // Parse time floats for comparison
+  const aTime=parseFloat(a.time); const bTime=parseFloat(b.time);
+  const timeWin=aTime<bTime?'a':bTime<aTime?'b':'tie';
+
+  const cols=`grid-template-columns:200px 1fr 1fr`;
+
+  const specRows=[
+    {label:'Power',va:a.hp+' bhp',vb:b.hp+' bhp',win:hpWin},
+    {label:'0–60 mph',va:a.time,vb:b.time,win:timeWin},
+    {label:'Top Speed',va:a.top,vb:b.top,win:'tie'},
+    {label:'Category',va:a.cat,vb:b.cat,win:'tie'},
+    {label:'Starting Price',va:a.price,vb:b.price,win:'tie'},
+  ];
+
+  document.getElementById('compare-content').innerHTML=`
+    <!-- Car Images Row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#D0C8BC;padding:1px">
+      <div class="compare-car-col">
+        ${carImg(a.name,220)}
+        <div class="compare-car-name">${a.name}</div>
+        <div class="compare-car-cat">${a.cat} · ${a.tag}</div>
+      </div>
+      <div class="compare-car-col">
+        ${carImg(b.name,220)}
+        <div class="compare-car-name">${b.name}</div>
+        <div class="compare-car-cat">${b.cat} · ${b.tag}</div>
+      </div>
+    </div>
+
+    <!-- Spec Rows -->
+    <div class="compare-section-head" style="margin-top:1px"><span>Performance Specs</span></div>
+    ${specRows.map(r=>`
+      <div style="display:grid;${cols};gap:1px;background:#D0C8BC;padding:1px;margin-top:1px">
+        <div class="compare-spec-label">${r.label}</div>
+        <div class="compare-spec-val${r.win==='a'?' winner':''}">${r.va}</div>
+        <div class="compare-spec-val${r.win==='b'?' winner':''}">${r.vb}</div>
+      </div>`).join('')}
+
+    <!-- Features -->
+    <div class="compare-section-head" style="margin-top:1px"><span>Key Features</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#D0C8BC;padding:1px;margin-top:1px">
+      <div class="compare-feat-cell"><ul>${a.features.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+      <div class="compare-feat-cell"><ul>${b.features.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+    </div>
+
+    <!-- CTA Row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#D0C8BC;padding:1px;margin-top:1px">
+      <div class="compare-cta-cell">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;margin-bottom:12px">BMW ${a.name}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-r" style="font-size:10px;padding:10px 20px" onclick="openCarAndAction(${a.id},'configure')">Configure</button>
+          <button class="btn-ghost" style="font-size:10px;padding:10px 20px" onclick="openCarAndAction(${a.id},'testdrive')">Test Drive</button>
+        </div>
+      </div>
+      <div class="compare-cta-cell">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#fff;margin-bottom:12px">BMW ${b.name}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-r" style="font-size:10px;padding:10px 20px" onclick="openCarAndAction(${b.id},'configure')">Configure</button>
+          <button class="btn-ghost" style="font-size:10px;padding:10px 20px" onclick="openCarAndAction(${b.id},'testdrive')">Test Drive</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openCarAndAction(id,action){
+  openCar(id);
+  setTimeout(()=>{
+    if(action==='configure') openConfigure();
+    else if(action==='testdrive') openTestDriveFromDetail();
+  },100);
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════
+function renderFeatured(){
+  const f=cars.filter(c=>c.featured).slice(0,4);
+  document.getElementById('featured-cars').innerHTML=f.map(c=>`
+    <div onclick="openCar(${c.id})" style="background:#fff;cursor:pointer;border:1px solid var(--bone);overflow:hidden;transition:transform .25s;box-shadow:0 2px 10px rgba(0,0,0,0.06)" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+      <div style="overflow:hidden;border-left:4px solid var(--red)">${carImg(c.name,140)}</div>
+      <div style="padding:12px 14px">
+        <div style="font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red)">${c.cat}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--charcoal)">${c.name}</div>
+        <div style="font-size:11px;color:var(--ash);margin-bottom:8px">${c.tag}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--bone);padding-top:8px">
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:17px">From ${c.price}</span>
+          <span style="font-size:10px;color:var(--red);font-weight:600;letter-spacing:1px">EXPLORE →</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderModels(){
+  const f=currentFilter==='All'?cars:cars.filter(c=>c.cat===currentFilter);
+  const selected=compareList.map(c=>c.id);
+  document.getElementById('modelsGrid').innerHTML=f.map(c=>{
+    const isSel=selected.includes(c.id);
+    return `
+    <div class="mcard" onclick="openCar(${c.id})">
+      <div class="mcard-top">
+        <div class="mcard-accent"></div>
+        ${c.badge?`<div class="mcard-badge">${c.badge}</div>`:''}
+        ${carImg(c.name,175)}
+        <button class="mcard-compare${isSel?' selected':''}" onclick="toggleCompare(event,${c.id})">${isSel?'✓ Added':'+ Compare'}</button>
+      </div>
+      <div class="mcard-body">
+        <div class="mcard-cat">${c.cat}</div>
+        <div class="mcard-name">${c.name}</div>
+        <div class="mcard-tag">${c.tag}</div>
+        <div class="mcard-row">
+          <div class="mcard-price">From ${c.price}</div>
+          <div class="mcard-hp"><strong>${c.hp} bhp</strong>Power</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFilters(){
+  document.getElementById('filterBar').innerHTML=filters.map(f=>
+    `<button class="fbtn${f===currentFilter?' on':''}" onclick="setFilter('${f}')">${f}</button>`
+  ).join('');
+}
+
+function setFilter(f){currentFilter=f;renderFilters();renderModels();}
+
+function openCar(id){
+  currentCar=cars.find(c=>c.id===id);
+  if(!currentCar)return;
+  document.getElementById('d-cat').textContent=currentCar.cat;
+  document.getElementById('d-name').textContent=currentCar.name;
+  document.getElementById('d-tag').textContent=currentCar.tag;
+  document.getElementById('d-hp').textContent=currentCar.hp;
+  document.getElementById('d-time').textContent=currentCar.time;
+  document.getElementById('d-top').textContent=currentCar.top;
+  document.getElementById('d-price').textContent=currentCar.price;
+  document.getElementById('d-visual').innerHTML=carImg(currentCar.name,280,'border-radius:2px');
+  document.getElementById('d-features').innerHTML=currentCar.features.map(f=>
+    `<div class="feat-item"><div class="feat-dot"></div><div class="feat-text">${f}</div></div>`
+  ).join('');
+  showPage('detail',false);
+}
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function overlayClose(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+function resetForm(ids){ids.forEach(id=>{const el=document.getElementById(id);if(el){if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';}})}
+
+function openEnquiry(){
+  if(!currentCar)return;
+  document.getElementById('eq-model-name').textContent='BMW '+currentCar.name;
+  document.getElementById('eq-success').classList.remove('show');
+  resetForm(['eq-fname','eq-lname','eq-phone','eq-email','eq-city','eq-msg']);
+  openModal('modal-enquiry');
+}
+
+function openTestDrive(modelName){
+  document.getElementById('td-success').classList.remove('show');
+  resetForm(['td-fname','td-lname','td-phone','td-email','td-licence','td-date']);
+  document.getElementById('td-model').selectedIndex=0;
+  if(modelName){
+    const sel=document.getElementById('td-model');
+    for(let i=0;i<sel.options.length;i++){if(sel.options[i].text===modelName){sel.selectedIndex=i;break;}}
+  }
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById('td-date').min=tomorrow.toISOString().split('T')[0];
+  openModal('modal-testdrive');
+}
+
+function openTestDriveFromDetail(){openTestDrive(currentCar?currentCar.name:null);}
+
+function openConfigure(){
+  if(!currentCar)return;
+  document.getElementById('cfg-car-name').textContent='BMW '+currentCar.name;
+  document.getElementById('cfg-success').classList.remove('show');
+  resetForm(['cfg-name','cfg-email']);
+  openModal('modal-configure');
+}
+
+// ══════════════════════════════════════════════════════
+// VALIDATION & SUBMIT
+// ══════════════════════════════════════════════════════
+function isEmail(v){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+function isPhone(v){return v.replace(/\D/g,'').length>=10;}
+function req(id,label){const v=document.getElementById(id).value.trim();if(!v){alert('Please enter your '+label+'.');return false;}return v;}
+
+function submitEnquiry(){
+  if(!req('eq-fname','first name'))return;
+  const ph=req('eq-phone','phone number');if(!ph)return;
+  if(!isPhone(ph)){alert('Please enter a valid phone number (min 10 digits).');return;}
+  const em=req('eq-email','email address');if(!em)return;
+  if(!isEmail(em)){alert('Please enter a valid email address.');return;}
+  document.getElementById('eq-success').classList.add('show');
+  resetForm(['eq-fname','eq-lname','eq-phone','eq-email','eq-city','eq-msg']);
+  setTimeout(()=>closeModal('modal-enquiry'),3500);
+}
+
+function submitTestDrive(){
+  const model=document.getElementById('td-model').value;
+  if(!model){alert('Please select a model.');return;}
+  if(!req('td-fname','first name'))return;
+  const ph=req('td-phone','phone number');if(!ph)return;
+  if(!isPhone(ph)){alert('Please enter a valid phone number.');return;}
+  const em=req('td-email','email address');if(!em)return;
+  if(!isEmail(em)){alert('Please enter a valid email address.');return;}
+  const dt=document.getElementById('td-date').value;
+  if(!dt){alert('Please select a preferred date.');return;}
+  const dateStr=new Date(dt+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const time=document.getElementById('td-time').value;
+  const loc=document.getElementById('td-location').value;
+  document.getElementById('td-s-title').textContent='✓ Test drive booked for BMW '+model+'!';
+  document.getElementById('td-s-sub').textContent=dateStr+' · '+time+' · '+loc;
+  document.getElementById('td-success').classList.add('show');
+  setTimeout(()=>closeModal('modal-testdrive'),4500);
+}
+
+function submitConfigure(){
+  if(!req('cfg-name','full name'))return;
+  const em=req('cfg-email','email address');if(!em)return;
+  if(!isEmail(em)){alert('Please enter a valid email address.');return;}
+  const col=document.getElementById('cfg-color').value;
+  const pkg=document.getElementById('cfg-pkg').value;
+  document.getElementById('cfg-s-sub').textContent=col+' · '+pkg+' — spec sheet on its way to your inbox.';
+  document.getElementById('cfg-success').classList.add('show');
+  setTimeout(()=>closeModal('modal-configure'),3500);
+}
+
+function submitContact(){
+  if(!req('c-fname','first name'))return;
+  const em=req('c-email','email address');if(!em)return;
+  if(!isEmail(em)){alert('Please enter a valid email address.');return;}
+  if(!req('c-msg','message'))return;
+  document.getElementById('contact-success').classList.add('show');
+  resetForm(['c-fname','c-lname','c-email','c-msg']);
+  document.getElementById('c-model').selectedIndex=0;
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+document.getElementById('tl-container').innerHTML=tlData.map(t=>
+  `<div class="tl-row"><span class="tl-yr">${t.yr}</span><span class="tl-txt">${t.txt}</span></div>`
+).join('');
+
+renderFeatured();
+renderFilters();
+renderModels();
+</script>
+</body>
+</html>
